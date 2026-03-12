@@ -1,0 +1,10 @@
+# Docker Compose: Primeros pasos
+# Stack más simple posible con un servicio Nginx
+version: '3'
+services:
+  # servicio web Nginx
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - '80:80'

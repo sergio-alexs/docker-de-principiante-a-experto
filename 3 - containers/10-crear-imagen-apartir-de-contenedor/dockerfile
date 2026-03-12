@@ -1,0 +1,4 @@
+FROM centos:7
+
+# lo que existe en la ruta definida como volumen no se copiara a la imagen
+VOLUME /opt/volume

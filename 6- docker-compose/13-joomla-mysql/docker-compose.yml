@@ -1,0 +1,42 @@
+# Docker Compose: Joomla + MySQL
+# Stack con CMS Joomla y base de datos MySQL
+version: '3'
+services:
+  # base de datos MySQL
+  mysql:
+    image: mysql:5.7
+    container_name: mysql
+    hostname: mysql
+    volumes:
+      # volumen para persistencia de BD
+      - 'vol-mysql:/var/lib/mysql'
+    environment:
+      # credenciales iniciales
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: joomla
+      MYSQL_USER: joomla
+      MYSQL_PASSWORD: 123456
+
+  # servicio Joomla
+  joomla:
+    image: joomla
+    container_name: joomla
+    hostname: joomla
+    depends_on:
+      - mysql
+    environment:
+      # configuración de acceso a MySQL
+      JOOMLA_DB_HOST: mysql
+      JOOMLA_DB_NAME: joomla
+      JOOMLA_DB_USER: joomla
+      JOOMLA_DB_PASSWORD: 123456
+    volumes:
+      # volumen para contenido joomla
+      - 'vol-joomla:/var/www/html'
+    ports:
+      - '80:80'
+
+# volúmenes nombrados
+volumes:
+  vol-mysql:
+  vol-joomla:

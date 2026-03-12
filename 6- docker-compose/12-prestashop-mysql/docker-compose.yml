@@ -1,0 +1,53 @@
+# Docker Compose: PrestaShop + MySQL
+# Stack con tienda online PrestaShop
+version: '3.1'
+
+services:
+  # base de datos MySQL
+  myDb:
+    image: mysql:5.7
+    container_name: ps-mysql
+    hostname: mysql
+    volumes:
+       # volumen nombrado para datos persistentes
+       - 'vol-mysql:/var/lib/mysql'
+    environment:
+       # credenciales SQL iniciales
+       MYSQL_ROOT_PASSWORD: 12345678
+       MYSQL_DATABASE: prestashop
+       MYSQL_USER: prestashop
+       MYSQL_PASSWORD: 123456
+    networks:
+      - net-prestashop
+    ports:
+      - '3306:3306'
+
+  # aplicación PrestaShop
+  prestashop:
+    image: prestashop/prestashop
+    container_name: prestashop-web
+    hostname: prestashop
+    depends_on:
+      - myDb
+    environment:
+      # configuración de acceso a BD
+      DB_SERVER: myDb
+      DB_USER: prestashop
+      DB_PASSWD: 123456
+      DB_NAME: prestashop
+    networks:
+      - net-prestashop
+    volumes:
+      # volumen para la tienda
+      - 'vol-prestashop:/var/www/html'
+    ports:
+      - '80:80'
+
+# volúmenes nombrados
+volumes: 
+  vol-mysql:
+  vol-prestashop:
+
+# red personalizada
+networks:
+  net-prestashop:

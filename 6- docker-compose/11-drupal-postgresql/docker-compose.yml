@@ -1,0 +1,42 @@
+# Docker Compose: Drupal + PostgreSQL
+# Stack con CMS Drupal y base de datos PostgreSQL
+version: '3.1'
+services:
+  # base de datos PostgreSQL
+  postgres:
+    image: postgres:10
+    container_name: postgres
+    hostname: postgres
+    environment:
+      # contraseña de administrador
+      POSTGRES_PASSWORD: 123456
+    volumes:
+      # volumen para persistencia de datos
+      - 'vol-postgress:/var/lib/postgresql/data'
+    networks:
+      - net-drupal
+
+  # servicio Drupal
+  drupal:
+    image: drupal:8-apache
+    container_name: drupal
+    hostname: drupal
+    # espera a que postgres esté listo
+    depends_on:
+      - postgres
+    volumes:
+      # volumen para contenido drupal
+      - 'vol-drupal:/var/www/html'
+    networks:
+      - net-drupal
+    ports:
+      - '80:80'
+
+# volúmenes nombrados
+volumes:
+  vol-drupal:
+  vol-postgress:
+
+# red personalizada
+networks:
+  net-drupal:

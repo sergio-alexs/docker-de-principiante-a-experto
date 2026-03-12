@@ -1,0 +1,52 @@
+# Docker Compose: WordPress + MySQL
+# Stack completo con base de datos y aplicación web
+version: '3.1'
+
+services:
+  # servicio de base de datos MySQL
+  mysql:
+    image: mysql:5.7
+    container_name: mysql
+    hostname: mysql
+    environment:
+       # credenciales y base de datos iniciales
+       MYSQL_ROOT_PASSWORD: 123456
+       MYSQL_DATABASE: wordpress
+       MYSQL_USER: wordpress
+       MYSQL_PASSWORD: wordpress
+    networks:
+      - net-wordpress
+    volumes:
+       # volumen nombrado para persistencia de datos
+       - 'vol-mysql:/var/lib/mysql'
+    ports:
+      - '3306:3306'
+
+  # servicio WordPress
+  wordpress:
+    image: wordpress
+    container_name: wordpress
+    hostname: wordpress
+    environment:
+      # configuración de conexión a MySQL
+      WORDPRESS_DB_HOST: mysql:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+    networks:
+      - net-wordpress
+    volumes:
+      # volumen de host para contenido web
+      - './html:/var/www/html'
+    # wordpress espera a que mysql esté listo
+    depends_on:
+      - mysql
+    ports:
+      - '80:80'
+    
+# volúmenes nombrados
+volumes:
+  vol-mysql:
+
+# red personalizada para comunicación entre servicios
+networks:
+  net-wordpress:

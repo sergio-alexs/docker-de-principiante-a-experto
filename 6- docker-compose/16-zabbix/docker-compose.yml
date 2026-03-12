@@ -1,0 +1,56 @@
+# Docker Compose: Zabbix - Plataforma de monitoreo y alertas
+# Stack de monitoreo empresarial con MySQL para almacenamiento de métricas
+version: '3'
+services:
+  # base de datos MySQL para almacenar métricas y configuración de Zabbix
+  mysql:
+    image: mysql:5.7
+    container_name: mysql
+    hostname: mysql
+    environment:
+      # credenciales de administrador MySQL
+      MYSQL_ROOT_PASSWORD: 123456
+      # usuario y contraseña para Zabbix
+      MYSQL_USER: zabbix
+      MYSQL_PASSWORD: 123456
+      # base de datos para Zabbix
+      MYSQL_DATABASE: zabbix
+    volumes:
+      # volumen para persistencia de datos de base de datos
+      - 'vol-mysql:/var/lib/mysql'
+      # script SQL para inicializar esquema de Zabbix
+      - './conf/create.sql:/docker-entrypoint-initdb.d/zabbix.sql'
+    ports:
+      # expone puerto MySQL para conexiones externas
+      - '3306:3306'
+    networks:
+      # conectar a red personalizada
+      - net-zabbix
+
+  # aplicación servidor de Zabbix
+  zabbix:
+    image: zabbix
+    container_name: zabbix
+    hostname: zabbix
+    # construir desde Dockerfile local
+    build: .
+    # espera a que MySQL esté disponible
+    depends_on:
+      - mysql
+    volumes:
+      # volumen para archivos web de Zabbix
+      - './html:/usr/share/zabbix'
+    networks:
+      # conectar a red personalizada
+      - net-zabbix
+    ports:
+      # expone interfaz web en puerto 80
+      - '80:80'
+
+# volúmenes nombrados
+volumes:
+  vol-mysql:
+
+# red personalizada para comunicación entre servicios
+networks:
+  net-zabbix:

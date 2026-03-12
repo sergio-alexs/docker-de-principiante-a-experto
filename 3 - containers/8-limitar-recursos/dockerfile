@@ -1,0 +1,7 @@
+FROM centos:7
+
+ENV PROOF "Hi World !"
+
+RUN useradd sergioalexs
+
+USER sergioalexs

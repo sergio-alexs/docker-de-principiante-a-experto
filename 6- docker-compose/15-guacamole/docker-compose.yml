@@ -1,0 +1,72 @@
+# Docker Compose: Guacamole - Acceso remoto a escritorio sin cliente
+# Stack de gateway de escritorio remoto basado en web con MySQL para autenticación
+version: '3'
+services:
+  # base de datos MySQL para usuarios y conexiones de Guacamole
+  mysql:
+    image: mysql:5.7
+    container_name: mysql
+    hostname: mysql
+    # variables de entorno desde archivo .env
+    env_file: './.env'
+    networks:
+      # conectar a red personalizada
+      - net-guacamole
+    volumes:
+      # script de inicialización de base de datos
+      - './conf/initdb.sql:/docker-entrypoint-initdb.d/initdb.sql'
+      # volumen para persistencia de datos
+      - 'vol-mysql:/var/lib/mysql'
+  
+  # daemon de Guacamole - servicio de protocolo
+  guacamole-daemon:
+    image: guacamole/guacd
+    container_name: guacamole-daemon
+    hostname: guacamole-daemon
+    # espera a que MySQL esté disponible
+    depends_on:
+      - mysql
+    networks:
+      # conectar a red personalizada
+      - net-guacamole
+    
+  # aplicación Guacamole - interfaz web
+  guacamole:
+    image: guacamole/guacamole
+    container_name: guacamole
+    hostname: guacamole
+    # espera al daemon de Guacamole
+    depends_on:
+      - guacamole-daemon
+    # variables de entorno desde archivo .env
+    env_file: './.env'
+    networks:
+      # conectar a red personalizada
+      - net-guacamole
+    
+  # proxy Nginx - frontend para exponer Guacamole
+  guacamole-proxy:
+    container_name: guacamole-proxy
+    hostname: guacamole-proxy
+    image: nginx
+    # espera a que Guacamole esté listo
+    depends_on:
+      - guacamole
+    networks:
+      # conectar a red personalizada
+      - net-guacamole
+    volumes:
+      # configuración personalizada de Nginx
+      - ./conf/nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      # expone acceso web en puerto 80
+      - '80:80'
+
+# volúmenes nombrados
+volumes:
+  vol-mysql:
+
+# red personalizada para comunicación entre servicios
+networks:
+  net-guacamole:
+

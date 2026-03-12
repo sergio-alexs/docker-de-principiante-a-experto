@@ -1,0 +1,12 @@
+# Docker Compose: Sobreescribir CMD
+# El comando se reemplaza por un servidor HTTP Python
+version: '3'
+services:
+  centos:
+    image: centos/python-38-centos7
+    # comando que sobrescribe el CMD de la imagen
+    command: python -m http.server 8080
+    container_name: centos
+    hostname: centos
+    ports:
+      - '8080:8080'

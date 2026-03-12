@@ -1,0 +1,46 @@
+# Docker Compose: Reaction eCommerce - Node.js + MongoDB
+# Stack de plataforma ecommerce completa en Node.js con base de datos MongoDB NoSQL
+version: '3'
+
+services:
+  # base de datos MongoDB para almacenar productos, pedidos, usuarios
+  mongo:
+    image: mongo
+    container_name: mongo
+    hostname: mongo
+    volumes:
+      # volumen para persistencia de datos de MongoDB
+      - 'vol-mongo:/data/db'
+    networks:
+      # conectar a red personalizada
+      - net-reaction
+
+  # aplicación Reaction eCommerce
+  reaction:
+    image: reactioncommerce/reaction:3.13.4
+    container_name: reaction
+    hostname: reaction
+    environment:
+      # URL raiz de la aplicación
+      ROOT_URL: 'http://localhost'
+      # cadena de conexión a MongoDB
+      MONGO_URL: 'mongodb://mongo:27017/reaction'
+      # clave para integración de pagos Stripe
+      STRIPE_API_KEY: '123456'
+    networks:
+      # conectar a red personalizada
+      - net-reaction
+    depends_on:
+      # espera a que MongoDB esté listo
+      - mongo
+    ports:
+      # expone la aplicación en puerto 3000
+      - '3000:3000'
+
+# volúmenes nombrados
+volumes: 
+  vol-mongo:
+
+# red personalizada para comunicación entre servicios
+networks:
+  net-reaction:

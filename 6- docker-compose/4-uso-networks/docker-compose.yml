@@ -1,0 +1,25 @@
+# Docker Compose: Uso de redes personalizadas
+# Define dos contenedores Apache en la misma red para comunicación
+version: '3'
+services:
+  # primer servidor apache en puerto 80
+  apache-1:
+    image: httpd:latest
+    container_name: apache-1
+    ports:
+      - '80:80'
+    networks:
+      - net-test
+
+  # segundo servidor apache en puerto 81
+  apache-2:
+    image: httpd:latest
+    container_name: apache-2
+    ports:
+      - '81:80'
+    networks:
+      - net-test
+    
+# red personalizada para conectar servicios
+networks:
+  net-test:
